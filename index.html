@@ -6,25 +6,26 @@
   <title>Ledgy • Accrual Ledger</title>
   <style>
     :root {
-      --bg: #eef2ec;
-      --surface: #fdfcf9;
-      --surface-alt: #e3e8e0;
-      --text: #2a332e;
-      --muted: #65736b;
-      --primary: #5b8266;
-      --primary-hover: #496b53;
-      --accent: #6b8cae;
-      --sand: #d8c3a5;
-      --danger: #c46b6b;
-      --border: #c6d0c4;
-      --shadow: 0 3px 0 #c6d0c4;
+      --bg: #f1eff7;
+      --surface: #fcfbff;
+      --surface-alt: #e6e3f0;
+      --text: #2a2738;
+      --muted: #6c6882;
+      --primary: #6c5b9e;
+      --primary-hover: #584887;
+      --primary-dark: #4c3d75;
+      --accent: #5e7fa3;
+      --danger: #c45e6e;
+      --danger-dark: #994351;
+      --border: #cfc9e0;
+      --shadow: 0 3px 0 #cfc9e0;
       --radius: 16px;
     }
     * { box-sizing: border-box; font-family: "Quicksand", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0;
       background-color: var(--bg);
-      background-image: radial-gradient(#d5ded2 1.2px, transparent 1.2px);
+      background-image: radial-gradient(#d8d2ea 1.3px, transparent 1.3px);
       background-size: 20px 20px;
       color: var(--text);
     }
@@ -56,14 +57,14 @@
       justify-content: center;
       width: 36px;
       height: 36px;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
       border-radius: 12px;
       font-size: 1.15rem;
-      box-shadow: 0 3px 0 #3f5d47;
+      box-shadow: 0 3px 0 var(--primary-dark);
     }
     .brand-tag {
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       font-size: 0.78rem;
       background: var(--surface-alt);
@@ -85,13 +86,13 @@
     button {
       background: var(--primary);
       color: #fff;
-      border: 2px solid #42614b;
-      box-shadow: 0 3px 0 #42614b;
+      border: 2px solid var(--primary-dark);
+      box-shadow: 0 3px 0 var(--primary-dark);
       cursor: pointer;
       font-weight: 700;
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    button:active { transform: translateY(2px); box-shadow: 0 1px 0 #42614b; }
+    button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--primary-dark); }
     button.secondary {
       background: var(--surface-alt);
       color: var(--text);
@@ -101,15 +102,25 @@
     button.secondary:active { box-shadow: 0 1px 0 var(--border); }
     button.danger {
       background: var(--danger);
-      border: 2px solid #964949;
-      box-shadow: 0 3px 0 #964949;
+      border: 2px solid var(--danger-dark);
+      box-shadow: 0 3px 0 var(--danger-dark);
+    }
+    button.icon-btn {
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      border-radius: 10px;
+    }
+    button.edit-btn {
+      background: var(--accent);
+      border: 2px solid #44607d;
+      box-shadow: 0 2px 0 #44607d;
     }
     button.view-btn {
-      background: var(--accent);
-      border: 2px solid #4e6c8c;
-      box-shadow: 0 2px 0 #4e6c8c;
+      background: #7b8fb8;
+      border: 2px solid #526487;
+      box-shadow: 0 2px 0 #526487;
       padding: 4px 10px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       border-radius: 999px;
     }
     nav {
@@ -133,8 +144,8 @@
     nav button.active {
       background: var(--primary);
       color: #fff;
-      border-color: #42614b;
-      box-shadow: 0 2px 0 #42614b;
+      border-color: var(--primary-dark);
+      box-shadow: 0 2px 0 var(--primary-dark);
     }
     main { max-width: 1220px; margin: 22px auto; padding: 0 16px 46px; }
     .tab { display: none; }
@@ -147,14 +158,23 @@
       box-shadow: var(--shadow);
       padding: 18px;
     }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-head h2 { margin: 0; }
     .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
     .kpi-value { font-size: 1.5rem; font-weight: 800; margin-top: 6px; color: var(--text); }
     .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
     .status-bar {
-      background: #e1efe3;
-      border: 2px solid #a8cbb0;
-      box-shadow: 0 3px 0 #a8cbb0;
-      color: #29492f;
+      background: #e6e1f5;
+      border: 2px solid #b8add9;
+      box-shadow: 0 3px 0 #b8add9;
+      color: #3a2e63;
       padding: 11px 16px;
       border-radius: 14px;
       margin-bottom: 18px;
@@ -165,7 +185,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .status-bar.warn { background: #f8e3e3; border-color: #dfb1b1; box-shadow: 0 3px 0 #dfb1b1; color: #7a2d2d; }
+    .status-bar.warn { background: #f8e3e7; border-color: #deb0b8; box-shadow: 0 3px 0 #deb0b8; color: #752735; }
     h2 { font-size: 1.12rem; margin: 0 0 14px; font-weight: 800; color: var(--primary); }
     form.grid-form {
       display: grid;
@@ -190,28 +210,29 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
     }
-    .badge.ok { background: #dcf0df; color: #26542e; border-color: #a8d4ae; }
-    .badge.err { background: #f7dddd; color: #7a2424; border-color: #e0b1b1; }
+    .badge.ok { background: #e1ebf7; color: #2b4a6e; border-color: #a9c0db; }
+    .badge.err { background: #f7dde2; color: #7a2433; border-color: #e0b1ba; }
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
     .file-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #e8eef4;
-      color: #36506b;
-      border: 2px dashed #9ab2ca;
+      background: #e9e6f4;
+      color: #463a6e;
+      border: 2px dashed #afa5cc;
       padding: 8px 12px;
       border-radius: 12px;
       cursor: pointer;
       font-weight: 700;
       font-size: 0.83rem;
     }
-    /* Modal for viewing soft copy */
+    .actions-cell { white-space: nowrap; display: flex; gap: 5px; justify-content: flex-end; }
+    /* Modal */
     .modal-bg {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(30, 38, 33, 0.55);
+      background: rgba(35, 31, 48, 0.55);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -288,7 +309,7 @@
       </div>
       <div class="card">
         <h2>Quick Actions</h2>
-        <p style="font-size:0.9rem; color:var(--muted);">Nayi entry aur bill/receipt soft copy attach karne ke liye <b>Daily Journal</b> par jayein. Opening balances ke liye Voucher Type <b>Opening (OP)</b> chunein.</p>
+        <p style="font-size:0.9rem; color:var(--muted);">Nayi entry add, edit ya delete karne aur bill/receipt soft copy attach karne ke liye <b>Daily Journal</b> par jayein. Opening balances ke liye Voucher Type <b>Opening (OP)</b> chunein.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
           <button onclick="switchTab('journal')">+ New Entry</button>
           <button class="secondary" onclick="loadSampleData()">Load Sample Data</button>
@@ -301,7 +322,10 @@
   <!-- JOURNAL -->
   <section id="journal" class="tab">
     <div class="card" style="margin-bottom:18px;">
-      <h2>Add Journal Entry (One Debit = One Credit)</h2>
+      <div class="card-head">
+        <h2 id="entryFormTitle">Add Journal Entry (One Debit = One Credit)</h2>
+        <button type="button" id="cancelEditEntry" class="secondary icon-btn" style="display:none;" onclick="resetEntryForm()">Cancel Edit</button>
+      </div>
       <form id="entryForm" class="grid-form">
         <label>Date <input type="date" id="fDate" required /></label>
         <label>Voucher Type
@@ -331,7 +355,7 @@
           </div>
           <input type="file" id="fFile" accept="image/*,.pdf" style="display:none" />
         </label>
-        <div><button type="submit">Post Entry ✨</button></div>
+        <div><button type="submit" id="entrySubmitBtn">Post Entry ✨</button></div>
       </form>
     </div>
 
@@ -353,22 +377,22 @@
   <!-- P&L -->
   <section id="pnl" class="tab">
     <div class="card">
-      <h2>Monthly Profit & Loss (Accrual vs Cash)</h2>
-      <div class="table-wrap"><table id="pnlTable"></table></div>
+      <div class="card-head">
+        <h2>Monthly Profit & Loss (Accrual vs Cash)</h2>
+        <button class="secondary" id="pnlToggleBtn" onclick="togglePnlLayout()">⇄ Switch to Horizontal (T-Shape)</button>
+      </div>
+      <div id="pnlContainer"></div>
     </div>
   </section>
 
   <!-- BALANCE SHEET -->
   <section id="bs" class="tab">
-    <div class="two-col">
-      <div class="card">
-        <h2>Assets</h2>
-        <div class="table-wrap"><table id="bsAssets"></table></div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Balance Sheet</h2>
+        <button class="secondary" id="bsToggleBtn" onclick="toggleBsLayout()">⇄ Switch to Vertical Format</button>
       </div>
-      <div class="card">
-        <h2>Liabilities & Equity</h2>
-        <div class="table-wrap"><table id="bsLiabEq"></table></div>
-      </div>
+      <div id="bsContainer"></div>
     </div>
   </section>
 
@@ -403,7 +427,10 @@
   <!-- CHART OF ACCOUNTS -->
   <section id="coa" class="tab">
     <div class="card" style="margin-bottom:16px;">
-      <h2>Add Account</h2>
+      <div class="card-head">
+        <h2 id="coaFormTitle">Add Account</h2>
+        <button type="button" id="cancelEditCoa" class="secondary icon-btn" style="display:none;" onclick="resetCoaForm()">Cancel Edit</button>
+      </div>
       <form id="coaForm" class="grid-form">
         <label>Code <input type="text" id="cCode" placeholder="1030" required /></label>
         <label>Account Name <input type="text" id="cName" placeholder="HDFC Savings" required /></label>
@@ -417,7 +444,7 @@
           </select>
         </label>
         <label>Group <input type="text" id="cGroup" placeholder="Bank / Cash / Food" required /></label>
-        <div><button type="submit">Add Account</button></div>
+        <div><button type="submit" id="coaSubmitBtn">Add Account</button></div>
       </form>
     </div>
     <div class="card">
@@ -475,6 +502,11 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
   prepaids: []
 };
 
+let editEntryIndex = null;
+let editCoaIndex = null;
+let bsLayout = "horizontal";   // "horizontal" | "vertical"
+let pnlLayout = "vertical";    // "vertical" | "horizontal"
+
 function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -491,6 +523,15 @@ monthInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padSta
 document.getElementById("fDate").value = today.toISOString().slice(0, 10);
 document.getElementById("pStart").value = today.toISOString().slice(0, 10);
 monthInput.addEventListener("change", renderAll);
+
+function toggleBsLayout() {
+  bsLayout = bsLayout === "horizontal" ? "vertical" : "horizontal";
+  renderAll();
+}
+function togglePnlLayout() {
+  pnlLayout = pnlLayout === "vertical" ? "horizontal" : "vertical";
+  renderAll();
+}
 
 // File input preview label
 let pendingAttachment = null;
@@ -592,8 +633,12 @@ function renderAll() {
   const { bal, move, cashMove } = calcBalances(m);
 
   const opts = state.coa.map(a => `<option value="${a.name}">${a.code} — ${a.name}</option>`).join("");
+  const prevDr = document.getElementById("fDebit").value;
+  const prevCr = document.getElementById("fCredit").value;
   document.getElementById("fDebit").innerHTML = opts;
   document.getElementById("fCredit").innerHTML = opts;
+  if (prevDr && state.coa.some(a => a.name === prevDr)) document.getElementById("fDebit").value = prevDr;
+  if (prevCr && state.coa.some(a => a.name === prevCr)) document.getElementById("fCredit").value = prevCr;
 
   let totalAssets = 0, totalLiab = 0, totalEquity = 0, bankBal = 0, cashBal = 0;
   let monthInc = 0, monthExp = 0;
@@ -635,13 +680,16 @@ function renderAll() {
   document.getElementById("recentTable").innerHTML = `<tr><th>Date</th><th>Voucher</th><th>Description</th><th class="num">Amount</th></tr>` +
     (recent.map(e => `<tr><td>${e.date}</td><td>${e.vno}</td><td>${e.desc} ${e.attachment ? "📎" : ""}</td><td class="num">${fmt(e.amount)}</td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted)">No entries yet.</td></tr>`);
 
-  document.getElementById("journalTable").innerHTML = `<tr><th>Date</th><th>Voucher</th><th>Description</th><th>Debit</th><th>Credit</th><th>Nature</th><th>Soft Copy</th><th class="num">Amount</th><th></th></tr>` +
+  document.getElementById("journalTable").innerHTML = `<tr><th>Date</th><th>Voucher</th><th>Description</th><th>Debit</th><th>Credit</th><th>Nature</th><th>Soft Copy</th><th class="num">Amount</th><th class="num">Actions</th></tr>` +
     state.entries.map((e, i) => `<tr>
       <td>${e.date}</td><td>${e.vno}</td><td>${e.desc}</td><td>${e.debit}</td><td>${e.credit}</td>
       <td><span class="badge">${e.nature}</span></td>
       <td>${e.attachment ? `<button class="view-btn" onclick="viewAttachment(${i})">📎 View</button>` : `<span style="color:var(--muted);font-size:0.78rem">—</span>`}</td>
       <td class="num">${fmt(e.amount)}</td>
-      <td><button class="danger" style="padding:4px 8px;font-size:0.75rem" onclick="delEntry(${i})">✕</button></td>
+      <td><div class="actions-cell">
+        <button class="icon-btn edit-btn" onclick="editEntry(${i})" title="Edit">✏️</button>
+        <button class="icon-btn danger" onclick="delEntry(${i})" title="Delete">✕</button>
+      </div></td>
     </tr>`).join("");
 
   const bankCash = state.coa.filter(a => a.grp === "Bank" || a.grp === "Cash");
@@ -658,28 +706,68 @@ function renderAll() {
       </tr>`;
     }).join("");
 
-  let pnlRows = `<tr><th>Account</th><th class="num">Accrual Basis</th><th class="num">Cash Basis</th><th class="num">Difference</th></tr>`;
-  pnlRows += `<tr><th colspan="4">INCOME</th></tr>`;
-  state.coa.filter(a => a.cls === "Income").forEach(a => {
-    pnlRows += `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td><td class="num">${fmt(cashMove[a.name])}</td><td class="num">${fmt(move[a.name] - cashMove[a.name])}</td></tr>`;
-  });
-  pnlRows += `<tr><th colspan="4">EXPENSES</th></tr>`;
-  state.coa.filter(a => a.cls === "Expense").forEach(a => {
-    pnlRows += `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td><td class="num">${fmt(cashMove[a.name])}</td><td class="num">${fmt(move[a.name] - cashMove[a.name])}</td></tr>`;
-  });
-  pnlRows += `<tr><th>Net Savings / (Loss)</th><th class="num">${fmt(savings)}</th><th class="num" colspan="2"></th></tr>`;
-  document.getElementById("pnlTable").innerHTML = pnlRows;
+  // P&L (Vertical or Horizontal)
+  const incAccounts = state.coa.filter(a => a.cls === "Income");
+  const expAccounts = state.coa.filter(a => a.cls === "Expense");
+  document.getElementById("pnlToggleBtn").textContent = pnlLayout === "vertical"
+    ? "⇄ Switch to Horizontal (T-Shape)"
+    : "⇄ Switch to Vertical Format";
 
-  document.getElementById("bsAssets").innerHTML = `<tr><th>Asset</th><th class="num">Balance</th></tr>` +
-    state.coa.filter(a => a.cls === "Asset").map(a => `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("") +
-    `<tr><th>Total Assets</th><th class="num">${fmt(totalAssets)}</th></tr>`;
-  document.getElementById("bsLiabEq").innerHTML = `<tr><th>Liability / Equity</th><th class="num">Balance</th></tr>` +
-    state.coa.filter(a => a.cls === "Liability" || a.cls === "Equity").map(a => `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("") +
-    `<tr><td>Net Earnings (Cumulative)</td><td class="num">${fmt(cumInc - cumExp)}</td></tr>` +
-    `<tr><th>Total Liabilities & Equity</th><th class="num">${fmt(totalLiab + totalEquity + (cumInc - cumExp))}</th></tr>`;
+  if (pnlLayout === "vertical") {
+    let pnlRows = `<tr><th>Account</th><th class="num">Accrual Basis</th><th class="num">Cash Basis</th><th class="num">Difference</th></tr>`;
+    pnlRows += `<tr><th colspan="4">INCOME</th></tr>`;
+    incAccounts.forEach(a => {
+      pnlRows += `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td><td class="num">${fmt(cashMove[a.name])}</td><td class="num">${fmt(move[a.name] - cashMove[a.name])}</td></tr>`;
+    });
+    pnlRows += `<tr><th colspan="4">EXPENSES</th></tr>`;
+    expAccounts.forEach(a => {
+      pnlRows += `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td><td class="num">${fmt(cashMove[a.name])}</td><td class="num">${fmt(move[a.name] - cashMove[a.name])}</td></tr>`;
+    });
+    pnlRows += `<tr><th>Net Savings / (Loss)</th><th class="num">${fmt(savings)}</th><th class="num" colspan="2"></th></tr>`;
+    document.getElementById("pnlContainer").innerHTML = `<div class="table-wrap"><table>${pnlRows}</table></div>`;
+  } else {
+    const expHtml = `<table><tr><th>Expenses</th><th class="num">Accrual (₹)</th></tr>` +
+      expAccounts.map(a => `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td></tr>`).join("") +
+      (savings >= 0 ? `<tr><td><b>Net Savings (Surplus)</b></td><td class="num"><b>${fmt(savings)}</b></td></tr>` : "") +
+      `<tr><th>Total</th><th class="num">${fmt(Math.max(monthInc, monthExp))}</th></tr></table>`;
+    const incHtml = `<table><tr><th>Income</th><th class="num">Accrual (₹)</th></tr>` +
+      incAccounts.map(a => `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td></tr>`).join("") +
+      (savings < 0 ? `<tr><td><b>Net Loss (Deficit)</b></td><td class="num"><b>${fmt(Math.abs(savings))}</b></td></tr>` : "") +
+      `<tr><th>Total</th><th class="num">${fmt(Math.max(monthInc, monthExp))}</th></tr></table>`;
+    document.getElementById("pnlContainer").innerHTML = `<div class="two-col"><div class="table-wrap">${expHtml}</div><div class="table-wrap">${incHtml}</div></div>`;
+  }
+
+  // Balance Sheet (Horizontal or Vertical)
+  const assetAccounts = state.coa.filter(a => a.cls === "Asset");
+  const liabEqAccounts = state.coa.filter(a => a.cls === "Liability" || a.cls === "Equity");
+  const totalLiabEq = totalLiab + totalEquity + (cumInc - cumExp);
+  document.getElementById("bsToggleBtn").textContent = bsLayout === "horizontal"
+    ? "⇄ Switch to Vertical Format"
+    : "⇄ Switch to Horizontal (T-Shape)";
+
+  if (bsLayout === "horizontal") {
+    const liabEqTable = `<table><tr><th>Liabilities & Equity</th><th class="num">Balance (₹)</th></tr>` +
+      liabEqAccounts.map(a => `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("") +
+      `<tr><td>Net Earnings (Cumulative)</td><td class="num">${fmt(cumInc - cumExp)}</td></tr>` +
+      `<tr><th>Total Liabilities & Equity</th><th class="num">${fmt(totalLiabEq)}</th></tr></table>`;
+    const assetTable = `<table><tr><th>Assets</th><th class="num">Balance (₹)</th></tr>` +
+      assetAccounts.map(a => `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("") +
+      `<tr><th>Total Assets</th><th class="num">${fmt(totalAssets)}</th></tr></table>`;
+    document.getElementById("bsContainer").innerHTML = `<div class="two-col"><div class="table-wrap">${liabEqTable}</div><div class="table-wrap">${assetTable}</div></div>`;
+  } else {
+    let vRows = `<tr><th>Account Head</th><th class="num">Balance (₹)</th></tr>`;
+    vRows += `<tr><th colspan="2">ASSETS</th></tr>`;
+    assetAccounts.forEach(a => { vRows += `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`; });
+    vRows += `<tr><th>Total Assets</th><th class="num">${fmt(totalAssets)}</th></tr>`;
+    vRows += `<tr><th colspan="2">LIABILITIES & EQUITY</th></tr>`;
+    liabEqAccounts.forEach(a => { vRows += `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`; });
+    vRows += `<tr><td>Net Earnings (Cumulative)</td><td class="num">${fmt(cumInc - cumExp)}</td></tr>`;
+    vRows += `<tr><th>Total Liabilities & Equity</th><th class="num">${fmt(totalLiabEq)}</th></tr>`;
+    document.getElementById("bsContainer").innerHTML = `<div class="table-wrap"><table>${vRows}</table></div>`;
+  }
 
   document.getElementById("budgetTable").innerHTML = `<tr><th>Expense Account</th><th class="num">Budget (Input)</th><th class="num">Actual (Accrual)</th><th class="num">Variance</th><th class="num">Used %</th></tr>` +
-    state.coa.filter(a => a.cls === "Expense").map(a => {
+    expAccounts.map(a => {
       const bVal = Number(state.budgets[a.name] || 0);
       const actVal = move[a.name];
       const varVal = bVal - actVal;
@@ -695,17 +783,62 @@ function renderAll() {
     }).join("");
 
   document.getElementById("prepaidTable").innerHTML = `<tr><th>Item</th><th>Start</th><th class="num">Upfront</th><th class="num">Months</th><th class="num">Monthly Amort.</th><th></th></tr>` +
-    state.prepaids.map((p, i) => `<tr><td>${p.name}</td><td>${p.start}</td><td class="num">${fmt(p.amt)}</td><td class="num">${p.months}</td><td class="num">${fmt(p.amt / p.months)}</td><td><button class="danger" style="padding:3px 7px;font-size:0.75rem" onclick="delPrepaid(${i})">✕</button></td></tr>`).join("");
+    state.prepaids.map((p, i) => `<tr><td>${p.name}</td><td>${p.start}</td><td class="num">${fmt(p.amt)}</td><td class="num">${p.months}</td><td class="num">${fmt(p.amt / p.months)}</td><td><button class="danger icon-btn" onclick="delPrepaid(${i})">✕</button></td></tr>`).join("");
 
-  document.getElementById("coaTable").innerHTML = `<tr><th>Code</th><th>Account Name</th><th>Class</th><th>Group</th><th class="num">Balance</th></tr>` +
-    state.coa.map(a => `<tr><td>${a.code}</td><td>${a.name}</td><td>${a.cls}</td><td>${a.grp}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("");
+  document.getElementById("coaTable").innerHTML = `<tr><th>Code</th><th>Account Name</th><th>Class</th><th>Group</th><th class="num">Balance</th><th class="num">Actions</th></tr>` +
+    state.coa.map((a, i) => `<tr>
+      <td>${a.code}</td><td>${a.name}</td><td>${a.cls}</td><td>${a.grp}</td><td class="num">${fmt(bal[a.name])}</td>
+      <td><div class="actions-cell">
+        <button class="icon-btn edit-btn" onclick="editCoa(${i})" title="Edit">✏️</button>
+        <button class="icon-btn danger" onclick="delCoa(${i})" title="Delete">✕</button>
+      </div></td>
+    </tr>`).join("");
 }
 
 function setActual(name, val) { state.actualBalances[name] = val; save(); }
 function setBudget(name, val) { state.budgets[name] = Number(val || 0); save(); }
 function setMV(name, val) { state.marketValues[name] = Number(val || 0); save(); }
-function delEntry(i) { if (confirm("Delete this entry?")) { state.entries.splice(i, 1); save(); } }
 function delPrepaid(i) { state.prepaids.splice(i, 1); save(); }
+
+// Journal Edit / Delete
+function editEntry(i) {
+  const e = state.entries[i];
+  editEntryIndex = i;
+  document.getElementById("fDate").value = e.date;
+  document.getElementById("fVoucherType").value = e.vtype;
+  document.getElementById("fDebit").value = e.debit;
+  document.getElementById("fCredit").value = e.credit;
+  document.getElementById("fAmount").value = e.amount;
+  document.getElementById("fNature").value = e.nature;
+  document.getElementById("fRef").value = e.ref || "";
+  document.getElementById("fCleared").value = e.cleared || "";
+  document.getElementById("fDesc").value = e.desc;
+  pendingAttachment = e.attachment || null;
+  document.getElementById("fileNameLabel").textContent = e.attachment ? e.attachment.name : "Choose image or PDF (optional)";
+  document.getElementById("entryFormTitle").textContent = `Edit Journal Entry (${e.vno})`;
+  document.getElementById("entrySubmitBtn").textContent = "Update Entry ✔";
+  document.getElementById("cancelEditEntry").style.display = "inline-block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetEntryForm() {
+  editEntryIndex = null;
+  document.getElementById("entryForm").reset();
+  pendingAttachment = null;
+  document.getElementById("fileNameLabel").textContent = "Choose image or PDF (optional)";
+  document.getElementById("fDate").value = today.toISOString().slice(0, 10);
+  document.getElementById("entryFormTitle").textContent = "Add Journal Entry (One Debit = One Credit)";
+  document.getElementById("entrySubmitBtn").textContent = "Post Entry ✨";
+  document.getElementById("cancelEditEntry").style.display = "none";
+}
+
+function delEntry(i) {
+  if (confirm("Delete this entry?")) {
+    state.entries.splice(i, 1);
+    if (editEntryIndex === i) resetEntryForm();
+    save();
+  }
+}
 
 document.getElementById("entryForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -713,10 +846,10 @@ document.getElementById("entryForm").addEventListener("submit", e => {
   const credit = document.getElementById("fCredit").value;
   if (debit === credit) return alert("Debit aur Credit account alag hone chahiye.");
   const vtype = document.getElementById("fVoucherType").value;
-  state.entries.push({
+  const data = {
     date: document.getElementById("fDate").value,
     vtype,
-    vno: nextVoucher(vtype),
+    vno: editEntryIndex !== null ? state.entries[editEntryIndex].vno : nextVoucher(vtype),
     debit,
     credit,
     amount: Number(document.getElementById("fAmount").value),
@@ -725,11 +858,71 @@ document.getElementById("entryForm").addEventListener("submit", e => {
     cleared: document.getElementById("fCleared").value,
     desc: document.getElementById("fDesc").value,
     attachment: pendingAttachment
-  });
-  e.target.reset();
-  pendingAttachment = null;
-  document.getElementById("fileNameLabel").textContent = "Choose image or PDF (optional)";
-  document.getElementById("fDate").value = today.toISOString().slice(0, 10);
+  };
+  if (editEntryIndex !== null) {
+    state.entries[editEntryIndex] = data;
+  } else {
+    state.entries.push(data);
+  }
+  resetEntryForm();
+  save();
+});
+
+// Chart of Accounts Edit / Delete
+function editCoa(i) {
+  const a = state.coa[i];
+  editCoaIndex = i;
+  document.getElementById("cCode").value = a.code;
+  document.getElementById("cName").value = a.name;
+  document.getElementById("cClass").value = a.cls;
+  document.getElementById("cGroup").value = a.grp;
+  document.getElementById("coaFormTitle").textContent = `Edit Account (${a.code})`;
+  document.getElementById("coaSubmitBtn").textContent = "Update Account ✔";
+  document.getElementById("cancelEditCoa").style.display = "inline-block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetCoaForm() {
+  editCoaIndex = null;
+  document.getElementById("coaForm").reset();
+  document.getElementById("coaFormTitle").textContent = "Add Account";
+  document.getElementById("coaSubmitBtn").textContent = "Add Account";
+  document.getElementById("cancelEditCoa").style.display = "none";
+}
+
+function delCoa(i) {
+  const acc = state.coa[i];
+  const used = state.entries.some(e => e.debit === acc.name || e.credit === acc.name);
+  if (used) return alert(`"${acc.name}" delete nahi ho sakta kyunki yeh Journal entries mein use ho raha hai. Pehle un entries ko edit ya delete karein.`);
+  if (confirm(`Delete account "${acc.name}"?`)) {
+    state.coa.splice(i, 1);
+    if (editCoaIndex === i) resetCoaForm();
+    save();
+  }
+}
+
+document.getElementById("coaForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const newName = document.getElementById("cName").value.trim();
+  const newAcc = {
+    code: document.getElementById("cCode").value.trim(),
+    name: newName,
+    cls: document.getElementById("cClass").value,
+    grp: document.getElementById("cGroup").value.trim()
+  };
+  if (editCoaIndex !== null) {
+    const oldName = state.coa[editCoaIndex].name;
+    state.coa[editCoaIndex] = newAcc;
+    if (oldName !== newName) {
+      state.entries.forEach(en => {
+        if (en.debit === oldName) en.debit = newName;
+        if (en.credit === oldName) en.credit = newName;
+      });
+    }
+  } else {
+    state.coa.push(newAcc);
+  }
+  resetCoaForm();
   save();
 });
 
@@ -740,18 +933,6 @@ document.getElementById("prepaidForm").addEventListener("submit", e => {
     start: document.getElementById("pStart").value,
     amt: Number(document.getElementById("pAmt").value),
     months: Number(document.getElementById("pMonths").value)
-  });
-  e.target.reset();
-  save();
-});
-
-document.getElementById("coaForm").addEventListener("submit", e => {
-  e.preventDefault();
-  state.coa.push({
-    code: document.getElementById("cCode").value,
-    name: document.getElementById("cName").value,
-    cls: document.getElementById("cClass").value,
-    grp: document.getElementById("cGroup").value
   });
   e.target.reset();
   save();
