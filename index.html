@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Accounting System • Accrual Ledger</title>
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --surface: #ffffff;
+      --surface-alt: #ebe9e1;
+      --text: #2c2f2d;
+      --muted: #6c726e;
+      --primary: #5e7464;
+      --primary-hover: #4b5e50;
+      --accent: #a68a64;
+      --danger: #b85c5c;
+      --border: #dcdad2;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; color: var(--primary); }
+    .brand span { font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 8px; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    select, input, button, textarea {
+      padding: 8px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    nav {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 7px 14px;
+      white-space: nowrap;
+    }
+    nav button.active { background: var(--primary); color: #fff; }
+    main { max-width: 1200px; margin: 20px auto; padding: 0 16px 40px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; color: var(--text); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .status-bar {
+      background: #e8efe9;
+      border: 1px solid #c5d4c7;
+      color: #2f4634;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-bar.warn { background: #f8ecec; border-color: #e4c2c2; color: #7a2d2d; }
+    h2 { font-size: 1.1rem; margin: 0 0 12px; }
+    form.grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-alt); font-weight: 600; color: var(--text); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      background: var(--surface-alt);
+    }
+    .badge.ok { background: #e1efe3; color: #2b5432; }
+    .badge.err { background: #f6dddd; color: #7a2424; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Personal Accounting System <span>Accrual Basis • ₹</span></div>
+  <div class="controls">
+    <input type="month" id="reportMonth" />
+    <button class="secondary" onclick="exportBackup()">Export JSON</button>
+    <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    <label style="flex-direction:row; align-items:center; margin:0; cursor:pointer;" class="badge">
+      Import JSON <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </label>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button class="active" data-tab="dashboard">Dashboard</button>
+  <button data-tab="journal">Daily Journal</button>
+  <button data-tab="reconciliation">Bank Reconciliation</button>
+  <button data-tab="pnl">P&L (Accrual vs Cash)</button>
+  <button data-tab="bs">Balance Sheet</button>
+  <button data-tab="budget">Budget</button>
+  <button data-tab="investments">Investments & Prepaid</button>
+  <button data-tab="coa">Chart of Accounts</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="tab active">
+    <div id="healthBar" class="status-bar"></div>
+    <div class="grid" id="kpiGrid"></div>
+    <div class="two-col">
+      <div class="card">
+        <h2>Recent Journal Entries</h2>
+        <div class="table-wrap"><table id="recentTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>Quick Actions</h2>
+        <p style="font-size:0.9rem; color:var(--muted);">Nayi entry add karne ke liye <b>Daily Journal</b> tab par jayein. Opening balances daalne ke liye Voucher Type <b>Opening (OP)</b> chunein (Dr Asset / Cr Opening Capital).</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button onclick="switchTab('journal')">+ New Entry</button>
+          <button class="secondary" onclick="loadSampleData()">Load Sample Data</button>
+          <button class="danger" onclick="resetAll()">Reset All Data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="journal" class="tab">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Add Journal Entry (One Debit = One Credit)</h2>
+      <form id="entryForm" class="grid-form">
+        <label>Date <input type="date" id="fDate" required /></label>
+        <label>Voucher Type
+          <select id="fVoucherType">
+            <option value="PV">Payment (PV)</option>
+            <option value="RV">Receipt (RV)</option>
+            <option value="JV">Journal (JV)</option>
+            <option value="OP">Opening (OP)</option>
+          </select>
+        </label>
+        <label>Debit Account <select id="fDebit" required></select></label>
+        <label>Credit Account <select id="fCredit" required></select></label>
+        <label>Amount (₹) <input type="number" id="fAmount" step="0.01" min="0.01" required /></label>
+        <label>Nature
+          <select id="fNature">
+            <option value="Cash">Cash Basis</option>
+            <option value="Accrual">Accrual / Credit</option>
+          </select>
+        </label>
+        <label>Counterparty / Ref <input type="text" id="fRef" placeholder="Optional" /></label>
+        <label>Bank Cleared Date <input type="date" id="fCleared" /></label>
+        <label style="grid-column: 1 / -1;">Description <input type="text" id="fDesc" required placeholder="e.g. Morning Chai & Snacks (UPI)" /></label>
+        <div><button type="submit">Post Entry</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>All Journal Entries</h2>
+      <div class="table-wrap"><table id="journalTable"></table></div>
+    </div>
+  </section>
+
+  <!-- BANK RECONCILIATION -->
+  <section id="reconciliation" class="tab">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Bank & Cash Reconciliation</h2>
+      <p style="font-size:0.86rem; color:var(--muted);">Har Bank/Cash account ka actual statement balance neeche enter karein. Difference = Sheet Balance − Actual Balance.</p>
+      <div class="table-wrap"><table id="reconTable"></table></div>
+    </div>
+  </section>
+
+  <!-- P&L -->
+  <section id="pnl" class="tab">
+    <div class="card">
+      <h2>Monthly Profit & Loss (Accrual vs Cash)</h2>
+      <div class="table-wrap"><table id="pnlTable"></table></div>
+    </div>
+  </section>
+
+  <!-- BALANCE SHEET -->
+  <section id="bs" class="tab">
+    <div class="two-col">
+      <div class="card">
+        <h2>Assets</h2>
+        <div class="table-wrap"><table id="bsAssets"></table></div>
+      </div>
+      <div class="card">
+        <h2>Liabilities & Equity</h2>
+        <div class="table-wrap"><table id="bsLiabEq"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section id="budget" class="tab">
+    <div class="card">
+      <h2>Monthly Budget vs Actual Expenses</h2>
+      <p style="font-size:0.86rem; color:var(--muted);">Budget amount blue box mein type karein; actual expense Journal se automatically calculate hoga.</p>
+      <div class="table-wrap"><table id="budgetTable"></table></div>
+    </div>
+  </section>
+
+  <!-- INVESTMENTS & PREPAID -->
+  <section id="investments" class="tab">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Investment & SIP Market Value Tracker</h2>
+      <div class="table-wrap"><table id="invTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Prepaid Amortization Calculator</h2>
+      <form id="prepaidForm" class="grid-form" style="margin-bottom:14px;">
+        <label>Item Name <input type="text" id="pName" placeholder="e.g. Annual Insurance" required /></label>
+        <label>Start Date <input type="date" id="pStart" required /></label>
+        <label>Upfront Paid (₹) <input type="number" id="pAmt" step="0.01" required /></label>
+        <label>Tenure (Months) <input type="number" id="pMonths" min="1" value="12" required /></label>
+        <div><button type="submit">Add Prepaid</button></div>
+      </form>
+      <div class="table-wrap"><table id="prepaidTable"></table></div>
+    </div>
+  </section>
+
+  <!-- CHART OF ACCOUNTS -->
+  <section id="coa" class="tab">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Add Account</h2>
+      <form id="coaForm" class="grid-form">
+        <label>Code <input type="text" id="cCode" placeholder="1030" required /></label>
+        <label>Account Name <input type="text" id="cName" placeholder="HDFC Savings" required /></label>
+        <label>Class
+          <select id="cClass">
+            <option>Asset</option>
+            <option>Liability</option>
+            <option>Equity</option>
+            <option>Income</option>
+            <option>Expense</option>
+          </select>
+        </label>
+        <label>Group <input type="text" id="cGroup" placeholder="Bank / Cash / Food" required /></label>
+        <div><button type="submit">Add Account</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Chart of Accounts</h2>
+      <div class="table-wrap"><table id="coaTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DEFAULT_COA = [
+  { code: "1000", name: "Bank (UPI) - Savings", cls: "Asset", grp: "Bank" },
+  { code: "1010", name: "Bank - Salary", cls: "Asset", grp: "Bank" },
+  { code: "1100", name: "Cash in Hand", cls: "Asset", grp: "Cash" },
+  { code: "1200", name: "Receivables - Udhaar Diya", cls: "Asset", grp: "Receivables" },
+  { code: "1300", name: "Prepaid Insurance / Expenses", cls: "Asset", grp: "Prepaid" },
+  { code: "1400", name: "SIP / Mutual Funds", cls: "Asset", grp: "Investments" },
+  { code: "1410", name: "Stocks / Equity", cls: "Asset", grp: "Investments" },
+  { code: "2000", name: "Credit Card Payable", cls: "Liability", grp: "Payables" },
+  { code: "2100", name: "Payables - Udhaar Liya", cls: "Liability", grp: "Payables" },
+  { code: "3000", name: "Opening Capital", cls: "Equity", grp: "Capital" },
+  { code: "4000", name: "Salary / Freelance Income", cls: "Income", grp: "Income" },
+  { code: "4100", name: "Interest / Dividend", cls: "Income", grp: "Income" },
+  { code: "4200", name: "Unrealized Gain/Loss", cls: "Income", grp: "Income" },
+  { code: "5000", name: "Food & Chai", cls: "Expense", grp: "Food" },
+  { code: "5100", name: "Rent", cls: "Expense", grp: "Rent" },
+  { code: "5200", name: "Transportation & Fuel", cls: "Expense", grp: "Transport" },
+  { code: "5300", name: "Electricity & Utilities", cls: "Expense", grp: "Utilities" },
+  { code: "5400", name: "Mobile & Internet", cls: "Expense", grp: "Telecom" },
+  { code: "5500", name: "Insurance Expense", cls: "Expense", grp: "Insurance" },
+  { code: "5600", name: "Shopping & Misc", cls: "Expense", grp: "Shopping" }
+];
+
+const STORAGE_KEY = "pas_live_state_v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+  coa: DEFAULT_COA,
+  entries: [],
+  actualBalances: {},
+  budgets: {},
+  marketValues: {},
+  prepaids: []
+};
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+
+const fmt = n => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const monthInput = document.getElementById("reportMonth");
+const today = new Date();
+monthInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+document.getElementById("fDate").value = today.toISOString().slice(0, 10);
+document.getElementById("pStart").value = today.toISOString().slice(0, 10);
+monthInput.addEventListener("change", renderAll);
+
+function switchTab(id) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === id));
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function getAccount(name) {
+  return state.coa.find(a => a.name === name);
+}
+
+function nextVoucher(type) {
+  const count = state.entries.filter(e => e.vtype === type).length + 1;
+  return `${type}-${String(count).padStart(3, "0")}`;
+}
+
+function calcBalances(asOfMonth) {
+  const bal = {};
+  const move = {};
+  const cashMove = {};
+  state.coa.forEach(a => { bal[a.name] = 0; move[a.name] = 0; cashMove[a.name] = 0; });
+
+  const [yr, mo] = asOfMonth.split("-").map(Number);
+  const endOfMonth = new Date(yr, mo, 0).toISOString().slice(0, 10);
+
+  state.entries.forEach(e => {
+    if (e.date > endOfMonth) return;
+    const amt = Number(e.amount);
+    const dr = getAccount(e.debit);
+    const cr = getAccount(e.credit);
+    if (!dr || !cr) return;
+
+    const signDr = (dr.cls === "Asset" || dr.cls === "Expense") ? 1 : -1;
+    const signCr = (cr.cls === "Asset" || cr.cls === "Expense") ? -1 : 1;
+
+    bal[dr.name] += amt * signDr;
+    bal[cr.name] += amt * signCr;
+
+    if (e.date.startsWith(asOfMonth) && e.vtype !== "OP") {
+      move[dr.name] += amt * signDr;
+      move[cr.name] += amt * signCr;
+      if (e.nature === "Cash") {
+        cashMove[dr.name] += amt * signDr;
+        cashMove[cr.name] += amt * signCr;
+      }
+    }
+  });
+  return { bal, move, cashMove };
+}
+
+function renderAll() {
+  const m = monthInput.value;
+  const { bal, move, cashMove } = calcBalances(m);
+
+  // Dropdowns
+  const opts = state.coa.map(a => `<option value="${a.name}">${a.code} — ${a.name}</option>`).join("");
+  document.getElementById("fDebit").innerHTML = opts;
+  document.getElementById("fCredit").innerHTML = opts;
+
+  // Aggregates
+  let totalAssets = 0, totalLiab = 0, totalEquity = 0, bankBal = 0, cashBal = 0;
+  let monthInc = 0, monthExp = 0;
+  state.coa.forEach(a => {
+    if (a.cls === "Asset") {
+      totalAssets += bal[a.name];
+      if (a.grp === "Bank") bankBal += bal[a.name];
+      if (a.grp === "Cash") cashBal += bal[a.name];
+    } else if (a.cls === "Liability") totalLiab += bal[a.name];
+    else if (a.cls === "Equity") totalEquity += bal[a.name];
+    else if (a.cls === "Income") monthInc += move[a.name];
+    else if (a.cls === "Expense") monthExp += move[a.name];
+  });
+
+  // Retained earnings into Equity for BS balance
+  let cumInc = 0, cumExp = 0;
+  state.coa.forEach(a => {
+    if (a.cls === "Income") cumInc += bal[a.name];
+    if (a.cls === "Expense") cumExp += bal[a.name];
+  });
+  const netWorth = totalAssets - totalLiab;
+  const diffBS = Math.round((totalAssets - (totalLiab + totalEquity + (cumInc - cumExp))) * 100) / 100;
+  const savings = monthInc - monthExp;
+  const savRate = monthInc > 0 ? ((savings / monthInc) * 100).toFixed(1) + "%" : "0%";
+
+  const hb = document.getElementById("healthBar");
+  hb.className = "status-bar" + (diffBS !== 0 ? " warn" : "");
+  hb.innerHTML = `<span>${diffBS === 0 ? "✔ Books balanced" : "⚠ Balance mismatch: " + fmt(diffBS)}</span><span>Entries posted: ${state.entries.length} • Report Month: ${m}</span>`;
+
+  document.getElementById("kpiGrid").innerHTML = [
+    ["Net Worth", fmt(netWorth), "Assets − Liabilities"],
+    ["Total Assets", fmt(totalAssets), `Bank: ${fmt(bankBal)} | Cash: ${fmt(cashBal)}`],
+    ["Total Liabilities", fmt(totalLiab), "Cards & Payables"],
+    ["Monthly Income", fmt(monthInc), "Accrual basis"],
+    ["Monthly Expenses", fmt(monthExp), "Accrual basis"],
+    ["Monthly Savings", fmt(savings), `Savings Rate: ${savRate}`]
+  ].map(([l, v, s]) => `<div class="card"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-sub">${s}</div></div>`).join("");
+
+  // Recent
+  const recent = [...state.entries].reverse().slice(0, 6);
+  document.getElementById("recentTable").innerHTML = `<tr><th>Date</th><th>Voucher</th><th>Description</th><th class="num">Amount</th></tr>` +
+    (recent.map(e => `<tr><td>${e.date}</td><td>${e.vno}</td><td>${e.desc}</td><td class="num">${fmt(e.amount)}</td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted)">No entries yet.</td></tr>`);
+
+  // Journal Table
+  document.getElementById("journalTable").innerHTML = `<tr><th>Date</th><th>Voucher</th><th>Description</th><th>Debit</th><th>Credit</th><th>Nature</th><th>Cleared</th><th class="num">Amount</th><th></th></tr>` +
+    state.entries.map((e, i) => `<tr>
+      <td>${e.date}</td><td>${e.vno}</td><td>${e.desc}</td><td>${e.debit}</td><td>${e.credit}</td>
+      <td><span class="badge">${e.nature}</span></td><td>${e.cleared || "-"}</td>
+      <td class="num">${fmt(e.amount)}</td>
+      <td><button class="danger" style="padding:4px 8px;font-size:0.75rem" onclick="delEntry(${i})">✕</button></td>
+    </tr>`).join("");
+
+  // Reconciliation
+  const bankCash = state.coa.filter(a => a.grp === "Bank" || a.grp === "Cash");
+  document.getElementById("reconTable").innerHTML = `<tr><th>Account</th><th class="num">Sheet Balance</th><th class="num">Actual Balance (Input)</th><th class="num">Difference</th><th>Status</th></tr>` +
+    bankCash.map(a => {
+      const sheetB = bal[a.name];
+      const act = state.actualBalances[a.name] !== undefined ? state.actualBalances[a.name] : "";
+      const diff = act === "" ? null : sheetB - Number(act);
+      const status = act === "" ? `<span class="badge">Enter Actual</span>` : (Math.abs(diff) < 0.01 ? `<span class="badge ok">Matched</span>` : `<span class="badge err">Check Entry</span>`);
+      return `<tr>
+        <td>${a.name}</td><td class="num">${fmt(sheetB)}</td>
+        <td class="num"><input type="number" step="0.01" style="width:130px;text-align:right" value="${act}" onchange="setActual('${a.name}', this.value)" /></td>
+        <td class="num">${diff === null ? "-" : fmt(diff)}</td><td>${status}</td>
+      </tr>`;
+    }).join("");
+
+  // P&L
+  let pnlRows = `<tr><th>Account</th><th class="num">Accrual Basis</th><th class="num">Cash Basis</th><th class="num">Difference</th></tr>`;
+  pnlRows += `<tr><th colspan="4">INCOME</th></tr>`;
+  state.coa.filter(a => a.cls === "Income").forEach(a => {
+    pnlRows += `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td><td class="num">${fmt(cashMove[a.name])}</td><td class="num">${fmt(move[a.name] - cashMove[a.name])}</td></tr>`;
+  });
+  pnlRows += `<tr><th colspan="4">EXPENSES</th></tr>`;
+  state.coa.filter(a => a.cls === "Expense").forEach(a => {
+    pnlRows += `<tr><td>${a.name}</td><td class="num">${fmt(move[a.name])}</td><td class="num">${fmt(cashMove[a.name])}</td><td class="num">${fmt(move[a.name] - cashMove[a.name])}</td></tr>`;
+  });
+  pnlRows += `<tr><th>Net Savings / (Loss)</th><th class="num">${fmt(savings)}</th><th class="num" colspan="2"></th></tr>`;
+  document.getElementById("pnlTable").innerHTML = pnlRows;
+
+  // Balance Sheet
+  document.getElementById("bsAssets").innerHTML = `<tr><th>Asset</th><th class="num">Balance</th></tr>` +
+    state.coa.filter(a => a.cls === "Asset").map(a => `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("") +
+    `<tr><th>Total Assets</th><th class="num">${fmt(totalAssets)}</th></tr>`;
+  document.getElementById("bsLiabEq").innerHTML = `<tr><th>Liability / Equity</th><th class="num">Balance</th></tr>` +
+    state.coa.filter(a => a.cls === "Liability" || a.cls === "Equity").map(a => `<tr><td>${a.name}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("") +
+    `<tr><td>Net Earnings (Cumulative)</td><td class="num">${fmt(cumInc - cumExp)}</td></tr>` +
+    `<tr><th>Total Liabilities & Equity</th><th class="num">${fmt(totalLiab + totalEquity + (cumInc - cumExp))}</th></tr>`;
+
+  // Budget
+  document.getElementById("budgetTable").innerHTML = `<tr><th>Expense Account</th><th class="num">Budget (Input)</th><th class="num">Actual (Accrual)</th><th class="num">Variance</th><th class="num">Used %</th></tr>` +
+    state.coa.filter(a => a.cls === "Expense").map(a => {
+      const bVal = Number(state.budgets[a.name] || 0);
+      const actVal = move[a.name];
+      const varVal = bVal - actVal;
+      const pct = bVal > 0 ? ((actVal / bVal) * 100).toFixed(0) + "%" : "-";
+      return `<tr><td>${a.name}</td><td class="num"><input type="number" style="width:110px;text-align:right" value="${bVal || ''}" onchange="setBudget('${a.name}', this.value)" /></td><td class="num">${fmt(actVal)}</td><td class="num">${fmt(varVal)}</td><td class="num">${pct}</td></tr>`;
+    }).join("");
+
+  // Investments
+  document.getElementById("invTable").innerHTML = `<tr><th>Account</th><th class="num">Book Value</th><th class="num">Current Market Value</th><th class="num">Unrealised Gain/(Loss)</th></tr>` +
+    state.coa.filter(a => a.grp === "Investments").map(a => {
+      const book = bal[a.name];
+      const mv = state.marketValues[a.name] !== undefined ? Number(state.marketValues[a.name]) : book;
+      return `<tr><td>${a.name}</td><td class="num">${fmt(book)}</td><td class="num"><input type="number" style="width:120px;text-align:right" value="${mv}" onchange="setMV('${a.name}', this.value)" /></td><td class="num">${fmt(mv - book)}</td></tr>`;
+    }).join("");
+
+  // Prepaids
+  document.getElementById("prepaidTable").innerHTML = `<tr><th>Item</th><th>Start</th><th class="num">Upfront</th><th class="num">Months</th><th class="num">Monthly Amort.</th><th></th></tr>` +
+    state.prepaids.map((p, i) => `<tr><td>${p.name}</td><td>${p.start}</td><td class="num">${fmt(p.amt)}</td><td class="num">${p.months}</td><td class="num">${fmt(p.amt / p.months)}</td><td><button class="danger" style="padding:3px 7px;font-size:0.75rem" onclick="delPrepaid(${i})">✕</button></td></tr>`).join("");
+
+  // COA
+  document.getElementById("coaTable").innerHTML = `<tr><th>Code</th><th>Account Name</th><th>Class</th><th>Group</th><th class="num">Balance</th></tr>` +
+    state.coa.map(a => `<tr><td>${a.code}</td><td>${a.name}</td><td>${a.cls}</td><td>${a.grp}</td><td class="num">${fmt(bal[a.name])}</td></tr>`).join("");
+}
+
+function setActual(name, val) { state.actualBalances[name] = val; save(); }
+function setBudget(name, val) { state.budgets[name] = Number(val || 0); save(); }
+function setMV(name, val) { state.marketValues[name] = Number(val || 0); save(); }
+function delEntry(i) { if (confirm("Delete this entry?")) { state.entries.splice(i, 1); save(); } }
+function delPrepaid(i) { state.prepaids.splice(i, 1); save(); }
+
+document.getElementById("entryForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const debit = document.getElementById("fDebit").value;
+  const credit = document.getElementById("fCredit").value;
+  if (debit === credit) return alert("Debit aur Credit account alag hone chahiye.");
+  const vtype = document.getElementById("fVoucherType").value;
+  state.entries.push({
+    date: document.getElementById("fDate").value,
+    vtype,
+    vno: nextVoucher(vtype),
+    debit,
+    credit,
+    amount: Number(document.getElementById("fAmount").value),
+    nature: document.getElementById("fNature").value,
+    ref: document.getElementById("fRef").value,
+    cleared: document.getElementById("fCleared").value,
+    desc: document.getElementById("fDesc").value
+  });
+  e.target.reset();
+  document.getElementById("fDate").value = today.toISOString().slice(0, 10);
+  save();
+});
+
+document.getElementById("prepaidForm").addEventListener("submit", e => {
+  e.preventDefault();
+  state.prepaids.push({
+    name: document.getElementById("pName").value,
+    start: document.getElementById("pStart").value,
+    amt: Number(document.getElementById("pAmt").value),
+    months: Number(document.getElementById("pMonths").value)
+  });
+  e.target.reset();
+  save();
+});
+
+document.getElementById("coaForm").addEventListener("submit", e => {
+  e.preventDefault();
+  state.coa.push({
+    code: document.getElementById("cCode").value,
+    name: document.getElementById("cName").value,
+    cls: document.getElementById("cClass").value,
+    grp: document.getElementById("cGroup").value
+  });
+  e.target.reset();
+  save();
+});
+
+function loadSampleData() {
+  const d = today.toISOString().slice(0, 10);
+  state.entries = [
+    { date: d, vtype: "OP", vno: "OP-001", debit: "Bank (UPI) - Savings", credit: "Opening Capital", amount: 50000, nature: "Cash", desc: "Opening Bank Balance" },
+    { date: d, vtype: "OP", vno: "OP-002", debit: "Cash in Hand", credit: "Opening Capital", amount: 5000, nature: "Cash", desc: "Opening Cash Balance" },
+    { date: d, vtype: "PV", vno: "PV-001", debit: "Food & Chai", credit: "Bank (UPI) - Savings", amount: 80, nature: "Cash", desc: "[Sample] Morning Chai & Snacks (UPI)" },
+    { date: d, vtype: "PV", vno: "PV-002", debit: "Prepaid Insurance / Expenses", credit: "Bank (UPI) - Savings", amount: 12000, nature: "Cash", desc: "[Sample] Annual Insurance Paid" },
+    { date: d, vtype: "JV", vno: "JV-001", debit: "Insurance Expense", credit: "Prepaid Insurance / Expenses", amount: 1000, nature: "Accrual", desc: "[Sample] Monthly Insurance Amortization" }
+  ];
+  state.prepaids = [{ name: "[Sample] Annual Insurance", start: d, amt: 12000, months: 12 }];
+  save();
+}
+
+function resetAll() {
+  if (confirm("Saara data clear karna hai?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = { coa: DEFAULT_COA, entries: [], actualBalances: {}, budgets: {}, marketValues: {}, prepaids: [] };
+    renderAll();
+  }
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "personal-accounting-backup.json";
+  a.click();
+}
+
+function importBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { state = JSON.parse(r.result); save(); };
+  r.readAsText(file);
+}
+
+function exportCSV() {
+  const rows = [["Date","Voucher","Description","Debit","Credit","Amount","Nature","Cleared"], ...state.entries.map(e => [e.date, e.vno, `"${e.desc}"`, e.debit, e.credit, e.amount, e.nature, e.cleared || ""])];
+  const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "journal-entries.csv";
+  a.click();
+}
+
+renderAll();
+</script>
+</body>
+</html>
